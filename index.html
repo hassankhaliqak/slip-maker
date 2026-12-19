@@ -47,6 +47,7 @@ button.del{border-color:var(--mute);color:var(--mute);padding:4px 10px}
 .route{grid-column:1/3;background:#333;color:#fff;font-weight:800;padding:9px 12px;letter-spacing:1px}
 .rt{grid-column:3;padding:7px 9px}
 .sp{grid-column:1/-1;background:#e0e0e0;padding:6px 10px;font-size:12px;line-height:1.5;border-top:1px solid #000}
+.pdfmode{position:fixed;left:-10000px;top:0;width:900px;background:#fff}.pdfmode .lb{width:900px;font-size:14px}.pdfmode .top3{font-size:14px}.pdfmode .big{font-size:16px}.pdfmode .cod span{font-size:26px}.pdfmode .cn{font-size:14px}
 @media (max-width:560px){.lb,.top3{font-size:11px}.big{font-size:13px}.cod span{font-size:20px}.cn{font-size:11px}}
 @media print{body{background:#fff;padding:0}.panel,h1,.hint,.bar{display:none}.wrap{max-width:none}.lb,.hd,.cn,.route,.sp,.g2{-webkit-print-color-adjust:exact;print-color-adjust:exact}#slips{gap:10px}}
 </style>
@@ -127,9 +128,12 @@ document.getElementById("add").addEventListener("click",()=>{orders.push(mk(orde
 dt.addEventListener("input",slips);showdt.addEventListener("change",slips);
 
 async function makePdf(){
-  const els=[...document.querySelectorAll(".lb")];
   if(!window.jspdf||!window.html2canvas){alert("PDF library load nahi hui. Internet check karein.");return}
   const btn=document.getElementById("pdf");btn.textContent="Ban rahi hai...";
+  const holder=document.createElement("div");holder.className="pdfmode";
+  document.querySelectorAll(".lb").forEach(e=>holder.appendChild(e.cloneNode(true)));
+  document.body.appendChild(holder);
+  const els=[...holder.querySelectorAll(".lb")];
   try{
     const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
     const W=190;let y=10;
@@ -141,6 +145,7 @@ async function makePdf(){
     }
     doc.save("slips-"+(dt.value||"gift-mart")+".pdf");
   }catch(e){alert("PDF nahi ban saki: "+e.message)}
+  holder.remove();
   btn.textContent="⬇ PDF Download";
 }
 document.getElementById("pdf").addEventListener("click",makePdf);
